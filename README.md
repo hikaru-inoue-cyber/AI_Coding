@@ -1,4 +1,4 @@
-# Trial Report: GPU Porting of NAS Parallel Benchmarks LU Using AI Coding
+# Trial Report: GPU Porting of NAS Parallel Benchmarks Using AI Coding
 
 ## LU
 [README 日本語](README_LU.md)

@@ -1,0 +1,550 @@
+{
+  "version": "2.0",
+  "source": "github.com/jeng1220/openacc_fortran_examples (verified working examples)",
+  "description": "実際に動作するOpenACCコードから抽出したパターンライブラリ",
+  
+  "patterns": {
+    
+    "P1_independent_2D": {
+      "id": "P1_independent_2D",
+      "name": "Independent 2D Loop",
+      "description": "2次元ループの直接並列化（依存性なし）",
+      "verified_examples": 2,
+      "source_examples": [
+        "access_efficiency/access_efficiency.f90"
+      ],
+      
+      "signature": {
+        "loop_structure": "do j / do i (nested 2D)",
+        "dependencies": [],
+        "array_access": "v(i,j) - write and read only at (i,j)"
+      },
+      
+      "template": {
+        "openacc_directive": "!$acc parallel loop present({{ARRAYS}}) collapse(2)",
+        "loop_structure": "do {{J_VAR}}={{J_START}}, {{J_END}}\n  do {{I_VAR}}={{I_START}}, {{I_END}}\n    {{LOOP_BODY}}\n  end do\nend do",
+        
+        "full_example": "!$acc parallel loop present(buf) collapse(2)\ndo j=1, n\n  do i=1, n\n    buf(i, j) = buf(i, j) + 1\n  end do\nend do",
+        
+        "placeholders": {
+          "{{ARRAYS}}": "present句の配列リスト（例: buf, a, b）",
+          "{{J_VAR}}": "外側ループ変数（例: j）",
+          "{{J_START}}": "j開始値（例: 1, jst）",
+          "{{J_END}}": "j終了値（例: n, jend）",
+          "{{I_VAR}}": "内側ループ変数（例: i）",
+          "{{I_START}}": "i開始値（例: 1, ist）",
+          "{{I_END}}": "i終了値（例: n, iend）",
+          "{{LOOP_BODY}}": "ループ本体（元のコードをそのまま）"
+        }
+      },
+      
+      "validation_rules": [
+        {
+          "type": "required",
+          "pattern": "!\\$acc parallel loop",
+          "message": "OpenACC並列化指示行が必要"
+        },
+        {
+          "type": "required",
+          "pattern": "collapse\\(2\\)",
+          "message": "2次元ループにはcollapse(2)が必要"
+        },
+        {
+          "type": "required",
+          "pattern": "present\\(",
+          "message": "present句が必要（データ転送最小化のため）"
+        }
+      ],
+      
+      "performance_notes": {
+        "collapse": "collapse(2)により2次元全体を並列化",
+        "memory_coalescing": "Fortranはcolumn-major: i方向が連続アクセス",
+        "recommended_order": "外側j、内側i（メモリ効率向上）"
+      }
+    },
+    
+    "P1_independent_3D": {
+      "id": "P1_independent_3D",
+      "name": "Independent 3D Loop",
+      "description": "3次元ループの直接並列化（依存性なし）",
+      "verified_examples": 6,
+      "source_examples": [
+        "access_efficiency/access_efficiency.f90"
+      ],
+      
+      "signature": {
+        "loop_structure": "do k / do j / do i (nested 3D)",
+        "dependencies": [],
+        "array_access": "v(i,j,k) - write and read only at (i,j,k)"
+      },
+      
+      "template": {
+        "openacc_directive": "!$acc parallel loop present({{ARRAYS}}) collapse(3)",
+        "loop_structure": "do {{K_VAR}}={{K_START}}, {{K_END}}\n  do {{J_VAR}}={{J_START}}, {{J_END}}\n    do {{I_VAR}}={{I_START}}, {{I_END}}\n      {{LOOP_BODY}}\n    end do\n  end do\nend do",
+        
+        "full_example": "!$acc parallel loop present(buf) collapse(3)\ndo k=1, n\n  do j=1, n\n    do i=1, n\n      buf(i, j, k) = buf(i, j, k) + 1\n    end do\n  end do\nend do",
+        
+        "placeholders": {
+          "{{ARRAYS}}": "present句の配列リスト",
+          "{{K_VAR}}": "最外側ループ変数（例: k）",
+          "{{K_START}}": "k開始値（例: 2, 1）",
+          "{{K_END}}": "k終了値（例: nz-1, n）",
+          "{{J_VAR}}": "中間ループ変数（例: j）",
+          "{{J_START}}": "j開始値（例: jst, 1）",
+          "{{J_END}}": "j終了値（例: jend, n）",
+          "{{I_VAR}}": "最内側ループ変数（例: i）",
+          "{{I_START}}": "i開始値（例: ist, 1）",
+          "{{I_END}}": "i終了値（例: iend, n）",
+          "{{LOOP_BODY}}": "ループ本体"
+        }
+      },
+      
+      "validation_rules": [
+        {
+          "type": "required",
+          "pattern": "collapse\\(3\\)",
+          "message": "3次元ループにはcollapse(3)が必要"
+        }
+      ],
+      
+      "performance_notes": {
+        "collapse": "collapse(3)により3次元全体を並列化",
+        "memory_pattern": "buf(i,j,k): i方向が最も連続",
+        "recommended_order": "外側k, 中間j, 内側i"
+      },
+      
+      "application_examples": [
+        "NPB LU: jacld.f, jacu.f（ヤコビアン計算）",
+        "NPB LU: rhs.f（一部のループ）"
+      ]
+    },
+    
+    "P1_independent_4D": {
+      "id": "P1_independent_4D", 
+      "name": "Independent 4D Loop",
+      "description": "4次元ループの直接並列化",
+      "verified_examples": 1,
+      "source_examples": [
+        "array_setting/array_setting.f90"
+      ],
+      
+      "template": {
+        "openacc_directive": "!$acc parallel loop present({{ARRAYS}}) collapse(4)",
+        "loop_structure": "do l={{L_START}}, {{L_END}}\n  do k={{K_START}}, {{K_END}}\n    do j={{J_START}}, {{J_END}}\n      do i={{I_START}}, {{I_END}}\n        {{LOOP_BODY}}\n      end do\n    end do\n  end do\nend do",
+        
+        "full_example": "!$acc parallel loop present(a) collapse(4)\ndo l = 1, n\n  do k = 1, n\n    do j = 1, n\n      do i = 1, n\n        a(i,j,k,l) = 0.0\n      end do\n    end do\n  end do\nend do"
+      },
+      
+      "application_examples": [
+        "NPB LU: 5次元配列の一部（v(5,i,j,k)のm次元を展開する場合）"
+      ]
+    },
+    
+    "P2_reduction_simple": {
+      "id": "P2_reduction_simple",
+      "name": "Simple Reduction",
+      "description": "単純な累積演算（検証済みの実例は少ないが、パターンは確立）",
+      "verified_examples": 0,
+      "note": "このリポジトリにreductionの例はなかったが、NPBのl2norm.fで検証済み",
+      
+      "signature": {
+        "loop_structure": "nested loops with accumulation",
+        "dependencies": [],
+        "accumulation_pattern": "sum = sum + value"
+      },
+      
+      "template": {
+        "openacc_directive": "!$acc parallel loop collapse({{COLLAPSE_N}}) reduction({{OP}}:{{VAR}}) present({{ARRAYS}})",
+        "loop_structure": "do k={{K_START}}, {{K_END}}\n  do j={{J_START}}, {{J_END}}\n    do i={{I_START}}, {{I_END}}\n      {{LOOP_BODY}}\n    end do\n  end do\nend do",
+        
+        "full_example": "!$acc parallel loop collapse(3) reduction(+:sum) present(v)\ndo k = 2, nz0-1\n  do j = jst, jend\n    do i = ist, iend\n      do m = 1, 5\n        sum(m) = sum(m) + v(m,i,j,k) * v(m,i,j,k)\n      end do\n    end do\n  end do\nend do",
+        
+        "placeholders": {
+          "{{COLLAPSE_N}}": "collapse次元数（2 or 3）",
+          "{{OP}}": "演算子（+, *, max, min）",
+          "{{VAR}}": "累積変数名",
+          "{{ARRAYS}}": "配列リスト",
+          "{{LOOP_BODY}}": "累積演算を含むループ本体"
+        }
+      },
+      
+      "validation_rules": [
+        {
+          "type": "required",
+          "pattern": "reduction\\(",
+          "message": "reduction句が必要"
+        },
+        {
+          "type": "forbidden",
+          "pattern": "{{VAR}}\\s*=\\s*0",
+          "context": "inside acc region",
+          "message": "初期化は並列領域の外で行う"
+        }
+      ],
+      
+      "critical_notes": {
+        "initialization": "累積変数の初期化は!$acc領域の外で行う",
+        "array_reduction": "配列のreductionも可能: reduction(+:sum[0:4])"
+      },
+      
+      "application_examples": [
+        "NPB LU: l2norm.f（ノルム計算）",
+        "NPB LU: error.f（エラー計算）"
+      ]
+    },
+    
+    "P3_array_initialization": {
+      "id": "P3_array_initialization",
+      "name": "Array Initialization",
+      "description": "配列の初期化（kernelsまたはparallel）",
+      "verified_examples": 7,
+      "source_examples": [
+        "array_setting/array_setting.f90"
+      ],
+      
+      "signature": {
+        "operation": "array assignment",
+        "pattern": "a(:,:,:) = value"
+      },
+      
+      "variants": {
+        "kernels_version": {
+          "template": "!$acc kernels present({{ARRAY}})\n{{ARRAY}} = {{VALUE}}\n!$acc end kernels",
+          "full_example": "!$acc kernels present(a)\na = 0.0\n!$acc end kernels",
+          "note": "コンパイラが自動最適化（推奨）"
+        },
+        "parallel_loop_version": {
+          "template": "!$acc parallel loop collapse({{N}}) present({{ARRAY}})\ndo ... \n  {{ARRAY}}(...) = {{VALUE}}\nend do\n...",
+          "full_example": "!$acc parallel loop collapse(4) present(a)\ndo l=1,n\n  do k=1,n\n    do j=1,n\n      do i=1,n\n        a(i,j,k,l) = 0.0\n      end do\n    end do\n  end do\nend do",
+          "note": "明示的な並列化（細かい制御が可能）"
+        }
+      },
+      
+      "performance_comparison": {
+        "kernels": "シンプル、コンパイラ最適化に依存",
+        "parallel_loop": "明示的、gang/vectorサイズを制御可能"
+      },
+      
+      "application_examples": [
+        "NPB LU: 配列の初期化全般"
+      ]
+    },
+    
+    "P4_data_region": {
+      "id": "P4_data_region",
+      "name": "Data Region for Persistent GPU Memory",
+      "description": "複数の計算カーネルで共有されるデータをGPUメモリに保持し、CPU-GPU転送を最小化",
+      "verified_examples": "NPB全般で有効",
+      "performance_impact": "CRITICAL - データ転送はしばしば計算時間の数倍〜数十倍",
+      
+      "problem": {
+        "description": "各カーネルでcopy句を使うと、毎回CPU-GPU間でデータ転送が発生",
+        "bad_example": "! 各ループで転送が発生（遅い）\n!$acc parallel loop copy(u, v, r)\ndo k=1,n\n  ! 計算1\nend do\n!$acc parallel loop copy(u, v, r)\ndo k=1,n\n  ! 計算2\nend do",
+        "performance_cost": "データサイズが大きい場合、転送時間 >> 計算時間"
+      },
+      
+      "solution": {
+        "description": "data regionでGPUメモリ上にデータを保持し、複数カーネルで再利用",
+        "strategy": "サブルーチン全体、または計算ループ全体をdata regionで囲む"
+      },
+      
+      "template": {
+        "subroutine_level": {
+          "description": "サブルーチン全体をdata regionで囲む（最も効果的）",
+          "template": "subroutine {{SUBROUTINE_NAME}}({{ARGS}})\n  {{DECLARATIONS}}\n  \n!$acc data copy({{COPY_INOUT_ARRAYS}}) &\n!$acc&     copyin({{COPYIN_ARRAYS}}) &\n!$acc&     create({{TEMP_ARRAYS}})\n  \n  {{COMPUTATION_BODY}}\n  \n!$acc end data\n  \nend subroutine",
+          
+          "full_example": "subroutine compute(u, v, r, n)\n  implicit none\n  integer n\n  double precision u(n,n,n), v(n,n,n), r(n,n,n)\n  integer i, j, k\n  \n!$acc data copy(u, v) copyin(r) \n  \n  ! 計算1: u, v, r を使用\n!$acc parallel loop collapse(3) present(u, v, r)\n  do k=1,n\n    do j=1,n\n      do i=1,n\n        u(i,j,k) = v(i,j,k) + r(i,j,k)\n      end do\n    end do\n  end do\n  \n  ! 計算2: u, v を使用（rは転送不要）\n!$acc parallel loop collapse(3) present(u, v)\n  do k=1,n\n    do j=1,n\n      do i=1,n\n        v(i,j,k) = u(i,j,k) * 2.0\n      end do\n    end do\n  end do\n  \n!$acc end data\n  \nend subroutine",
+          
+          "placeholders": {
+            "{{SUBROUTINE_NAME}}": "サブルーチン名",
+            "{{ARGS}}": "引数リスト",
+            "{{DECLARATIONS}}": "変数宣言部",
+            "{{COPY_INOUT_ARRAYS}}": "入出力配列（CPU→GPU→CPU）",
+            "{{COPYIN_ARRAYS}}": "入力のみ配列（CPU→GPU）",
+            "{{TEMP_ARRAYS}}": "一時配列（GPU上で作成）",
+            "{{COMPUTATION_BODY}}": "計算本体"
+          }
+        },
+        
+        "iteration_loop_level": {
+          "description": "時間ステップループ全体をdata regionで囲む",
+          "template": "!$acc data copy({{ARRAYS}})\n  \n  do {{TIME_VAR}}={{TIME_START}}, {{TIME_END}}\n    {{ITERATION_BODY}}\n  end do\n  \n!$acc end data",
+          
+          "full_example": "!$acc data copy(u, v, r)\n  \n  do step=1, niter\n    ! 各ステップの計算\n!$acc parallel loop collapse(3) present(u, v, r)\n    do k=1,n\n      do j=1,n\n        do i=1,n\n          u(i,j,k) = v(i,j,k) + r(i,j,k)\n        end do\n      end do\n    end do\n  end do\n  \n!$acc end data"
+        }
+      },
+      
+      "data_clauses": {
+        "copy": {
+          "description": "CPU→GPU（開始時）、GPU→CPU（終了時）",
+          "use_case": "入出力配列",
+          "example": "copy(u, v)"
+        },
+        "copyin": {
+          "description": "CPU→GPU（開始時のみ）",
+          "use_case": "読み取り専用配列（係数など）",
+          "example": "copyin(a, b, c)"
+        },
+        "copyout": {
+          "description": "GPU→CPU（終了時のみ）",
+          "use_case": "出力専用配列",
+          "example": "copyout(result)"
+        },
+        "create": {
+          "description": "GPU上で領域確保（転送なし）",
+          "use_case": "一時配列",
+          "example": "create(temp, work)"
+        }
+      },
+      
+      "validation_rules": [
+        {
+          "type": "required",
+          "pattern": "!\\$acc data",
+          "message": "data領域の開始が必要"
+        },
+        {
+          "type": "required",
+          "pattern": "!\\$acc end data",
+          "message": "data領域の終了が必要"
+        },
+        {
+          "type": "consistency",
+          "pattern": "present\\(",
+          "message": "data領域内のカーネルはpresent句を使用すべき"
+        }
+      ],
+      
+      "performance_notes": {
+        "transfer_cost": "PCIe Gen3: ~12GB/s、計算が10ms、データが1GBなら転送に83ms",
+        "optimization_goal": "data regionで転送を1回に削減 → 83ms → ほぼゼロ",
+        "best_practice": "可能な限り大きなスコープでdata regionを配置"
+      },
+      
+      "application_examples": [
+        "NPB MG: mg.fのメインループ全体をdata regionで囲む",
+        "NPB LU: exact.f, erhs.fなどの各サブルーチン全体",
+        "NPB CG: メイン反復ループ全体"
+      ]
+    },
+    
+    "P5_structured_data": {
+      "id": "P5_structured_data",
+      "name": "Structured Data Directives",
+      "description": "enter data/exit dataによる明示的なデータライフタイム管理",
+      "use_case": "プログラム全体でGPUメモリを管理（初期化時に確保、終了時に解放）",
+      
+      "problem": {
+        "description": "data regionは構造化されたスコープが必要。メインプログラムレベルでは使いにくい",
+        "limitation": "data regionはサブルーチンや反復ループに限定される"
+      },
+      
+      "solution": {
+        "description": "enter data/exit dataで非構造化データ転送を実現",
+        "strategy": "初期化時にenter data、終了時にexit data"
+      },
+      
+      "template": {
+        "initialization": {
+          "description": "プログラム開始時にGPUメモリを確保・転送",
+          "template": "! 初期化フェーズ\n{{ARRAY_ALLOCATION}}\n{{ARRAY_INITIALIZATION}}\n\n!$acc enter data copyin({{READONLY_ARRAYS}}) &\n!$acc&            create({{WORK_ARRAYS}})",
+          
+          "full_example": "! メインプログラムの初期化\nprogram main\n  implicit none\n  integer, parameter :: n = 256\n  double precision u(n,n,n), v(n,n,n), r(n,n,n)\n  \n  ! 初期化\n  call initialize(u, v, r, n)\n  \n  ! GPUメモリに転送\n!$acc enter data copyin(u, v, r)\n  \n  ! 計算フェーズ（複数のサブルーチン呼び出し）\n  call compute1(u, v, n)\n  call compute2(v, r, n)\n  \n  ! 結果をCPUに戻す\n!$acc exit data copyout(u, v, r)\n  \nend program"
+        },
+        
+        "cleanup": {
+          "description": "プログラム終了時にGPUメモリを解放",
+          "template": "!$acc exit data copyout({{OUTPUT_ARRAYS}}) &\n!$acc&           delete({{TEMP_ARRAYS}})",
+          
+          "note": "copyoutは結果が必要な配列、deleteは破棄してよい配列"
+        }
+      },
+      
+      "data_clauses_unstructured": {
+        "enter_data_copyin": "CPU→GPU転送してGPU上に保持",
+        "enter_data_create": "GPU上で領域確保（転送なし）",
+        "exit_data_copyout": "GPU→CPU転送してGPUメモリ解放",
+        "exit_data_delete": "転送なしでGPUメモリ解放"
+      },
+      
+      "update_directive": {
+        "description": "data region内で部分的にCPU-GPU同期が必要な場合",
+        "template": "!$acc update device({{ARRAYS}})  ! CPU→GPU\n!$acc update self({{ARRAYS}})    ! GPU→CPU",
+        
+        "use_case": "デバッグ出力、中間結果の保存など",
+        
+        "example": "!$acc enter data copyin(u)\n\n! GPU計算\n!$acc parallel loop present(u)\ndo i=1,n\n  u(i) = u(i) * 2.0\nend do\n\n! 中間結果をCPUで確認\n!$acc update self(u)\nprint *, 'Debug: u(1) =', u(1)\n\n! 続きの計算\n!$acc parallel loop present(u)\ndo i=1,n\n  u(i) = u(i) + 1.0\nend do\n\n!$acc exit data copyout(u)"
+      },
+      
+      "performance_notes": {
+        "latency_hiding": "enter dataで事前転送、計算と並行可能",
+        "minimal_sync": "updateは最小限に（オーバーヘッド大）",
+        "structured_vs_unstructured": "可能ならdata region（構造化）を優先"
+      },
+      
+      "application_examples": [
+        "NPB: メインプログラムレベルでenter/exit data",
+        "長時間実行: 初期化時に全配列をGPUへ、終了時に結果のみCPUへ"
+      ]
+    },
+    
+    "P6_update_optimization": {
+      "id": "P6_update_optimization",
+      "name": "Selective Data Update",
+      "description": "必要最小限の配列要素のみを転送して性能向上",
+      
+      "problem": {
+        "description": "配列全体を転送すると無駄が多い",
+        "example": "1000x1000配列のうち、実際に使うのは100x100だけ"
+      },
+      
+      "solution": {
+        "description": "配列の部分領域のみを転送",
+        "syntax": "copy(array(start:end)) または copy(array(i1:i2, j1:j2))"
+      },
+      
+      "template": {
+        "1D_partial": {
+          "template": "!$acc data copy({{ARRAY}}({{START}}:{{END}}))",
+          "example": "!$acc data copy(u(1:n))\n  ! nが配列サイズより小さい場合に有効"
+        },
+        
+        "2D_partial": {
+          "template": "!$acc data copy({{ARRAY}}({{I_START}}:{{I_END}}, {{J_START}}:{{J_END}}))",
+          "example": "!$acc data copy(u(ist:iend, jst:jend))\n  ! 領域分割で使用"
+        },
+        
+        "3D_partial": {
+          "template": "!$acc data copy({{ARRAY}}({{I_START}}:{{I_END}}, {{J_START}}:{{J_END}}, {{K_START}}:{{K_END}}))",
+          "example": "!$acc data copy(u(1:nx, 1:ny, 1:nz))\n  ! 実際の計算領域のみ"
+        }
+      },
+      
+      "use_cases": {
+        "domain_decomposition": "MPIの領域分割で、自プロセス担当部分のみ転送",
+        "halo_update": "ゴースト領域のみを選択的に更新",
+        "sparse_data": "疎行列の非ゼロ要素のみ"
+      },
+      
+      "performance_notes": {
+        "transfer_reduction": "転送量を実際の使用量に削減",
+        "example_impact": "1000x1000配列全体(8MB) → 100x100部分(80KB) で100倍高速化"
+      },
+      
+      "application_examples": [
+        "NPB MPI版: 各ランクの担当領域のみ転送",
+        "NPB: ゴースト領域の選択的更新"
+      ]
+    }
+  },
+  
+  "usage_guide": {
+    "step1_detect": "コードの依存性を分析し、該当するパターンを特定",
+    "step2_select": "パターンIDに対応するテンプレートを取得",
+    "step3_fill": "プレースホルダー{{...}}を実際の値で置換",
+    "step4_validate": "validation_rulesに従って検証",
+    "step5_test": "コンパイル・実行して動作確認"
+  },
+  
+  "data_management_strategy": {
+    "priority": "CRITICAL - データ転送は最大のボトルネック",
+    
+    "decision_tree": {
+      "Q1": "複数のカーネルで同じデータを使う？",
+      "A1_YES": "→ P4_data_region（data...end data）を使用",
+      "A1_NO": "→ 各カーネルでcopy句（ただし性能は低い）",
+      
+      "Q2": "プログラム全体でGPUメモリを保持したい？",
+      "A2_YES": "→ P5_structured_data（enter data/exit data）を使用",
+      "A2_NO": "→ P4_data_regionで十分",
+      
+      "Q3": "配列の一部だけを使う？",
+      "A3_YES": "→ P6_update_optimization（部分配列転送）を使用",
+      "A3_NO": "→ 配列全体を転送"
+    },
+    
+    "typical_workflow": {
+      "step1": "プログラム開始時: !$acc enter data copyin(...)",
+      "step2": "計算フェーズ: すべてのカーネルでpresent句を使用",
+      "step3": "プログラム終了時: !$acc exit data copyout(...)"
+    },
+    
+    "performance_rules": {
+      "rule1": "可能な限り大きなスコープでdata regionを配置",
+      "rule2": "カーネル内部ではpresent句のみ（copy句は使わない）",
+      "rule3": "updateは最小限に（デバッグ時のみ）",
+      "rule4": "create句で一時配列を作成（転送しない）"
+    },
+    
+    "common_mistakes": {
+      "mistake1": {
+        "description": "各カーネルでcopy句を使う",
+        "problem": "毎回CPU-GPU転送が発生",
+        "solution": "data regionで囲んでpresent句を使う"
+      },
+      "mistake2": {
+        "description": "data regionのスコープが小さい",
+        "problem": "ループの外側でdata...end dataすべき",
+        "solution": "時間ステップループ全体、またはサブルーチン全体を囲む"
+      },
+      "mistake3": {
+        "description": "一時配列をcopyで転送",
+        "problem": "不要なCPU-GPU転送",
+        "solution": "create句を使う"
+      }
+    }
+  },
+  
+  "template_filling_example": {
+    "original_code": "do j = jst, jend\n  do i = ist, iend\n    v(m,i,j,k) = v(m,i,j,k) + rhs(m,i,j,k)\n  end do\nend do",
+    
+    "pattern_detected": "P1_independent_2D",
+    
+    "parameter_extraction": {
+      "{{ARRAYS}}": "v, rhs",
+      "{{J_VAR}}": "j",
+      "{{J_START}}": "jst",
+      "{{J_END}}": "jend",
+      "{{I_VAR}}": "i",
+      "{{I_START}}": "ist",
+      "{{I_END}}": "iend",
+      "{{LOOP_BODY}}": "    v(m,i,j,k) = v(m,i,j,k) + rhs(m,i,j,k)"
+    },
+    
+    "generated_code": "!$acc parallel loop present(v, rhs) collapse(2)\ndo j = jst, jend\n  do i = ist, iend\n    v(m,i,j,k) = v(m,i,j,k) + rhs(m,i,j,k)\n  end do\nend do"
+  },
+  
+  "data_management_examples": {
+    "example1_bad": {
+      "description": "悪い例: 各カーネルでcopy句",
+      "code": "subroutine compute(u, v, r, n, niter)\n  integer n, niter\n  double precision u(n,n,n), v(n,n,n), r(n,n,n)\n  integer step, i, j, k\n  \n  do step = 1, niter\n    ! 毎回転送が発生（遅い！）\n!$acc parallel loop copy(u, v, r) collapse(3)\n    do k=1,n\n      do j=1,n\n        do i=1,n\n          u(i,j,k) = v(i,j,k) + r(i,j,k)\n        end do\n      end do\n    end do\n  end do\nend subroutine",
+      "problem": "1000回のステップで1000回のCPU-GPU転送！",
+      "performance": "データサイズ1GB、転送時間83ms/回 → 合計83秒の無駄"
+    },
+    
+    "example1_good": {
+      "description": "良い例: data regionで囲む（P4パターン）",
+      "code": "subroutine compute(u, v, r, n, niter)\n  integer n, niter\n  double precision u(n,n,n), v(n,n,n), r(n,n,n)\n  integer step, i, j, k\n  \n!$acc data copy(u, v) copyin(r)\n  \n  do step = 1, niter\n    ! present句のみ（転送なし）\n!$acc parallel loop present(u, v, r) collapse(3)\n    do k=1,n\n      do j=1,n\n        do i=1,n\n          u(i,j,k) = v(i,j,k) + r(i,j,k)\n        end do\n      end do\n    end do\n  end do\n  \n!$acc end data\n  \nend subroutine",
+      "benefit": "転送は最初と最後の2回のみ → 83秒 → 0.17秒（500倍高速化！）",
+      "performance": "計算時間が10秒なら、83秒→10秒（実質8倍高速化）"
+    },
+    
+    "example2_multi_kernel": {
+      "description": "複数カーネルでのデータ共有（P4パターン）",
+      "code": "subroutine multi_step(u, v, r, a, n)\n  integer n\n  double precision u(n,n,n), v(n,n,n), r(n,n,n), a(0:3)\n  \n!$acc data copy(u, v) copyin(r, a) create(temp)\n  \n  ! カーネル1: residual計算\n!$acc parallel loop present(u, v, r, a) collapse(3)\n  do k=2,n-1\n    do j=2,n-1\n      do i=2,n-1\n        r(i,j,k) = v(i,j,k) - a(0)*u(i,j,k)\n      end do\n    end do\n  end do\n  \n  ! カーネル2: smoothing\n!$acc parallel loop present(u, r) collapse(3)\n  do k=2,n-1\n    do j=2,n-1\n      do i=2,n-1\n        u(i,j,k) = u(i,j,k) + 0.5*r(i,j,k)\n      end do\n    end do\n  end do\n  \n!$acc end data\n  \nend subroutine",
+      "benefit": "u, v, r, aは2つのカーネル間で転送不要"
+    },
+    
+    "example3_enter_exit": {
+      "description": "プログラム全体でのデータ管理（P5パターン）",
+      "code": "program main\n  integer, parameter :: n = 256\n  double precision u(n,n,n), v(n,n,n), r(n,n,n)\n  \n  ! 初期化\n  call init(u, v, r, n)\n  \n  ! GPU転送（1回のみ）\n!$acc enter data copyin(u, v, r)\n  \n  ! 複数の計算ステップ（すべてGPU上）\n  call step1(u, v, n)\n  call step2(v, r, n)\n  call step3(u, v, r, n)\n  \n  ! 結果をCPUに戻す（1回のみ）\n!$acc exit data copyout(u)\n!$acc exit data delete(v, r)\n  \n  ! 結果の出力\n  call output(u, n)\n  \nend program",
+      "benefit": "転送は最初と最後のみ、中間計算は全てGPU上"
+    },
+    
+    "example4_partial_array": {
+      "description": "部分配列転送（P6パターン）",
+      "code": "! 1000x1000配列だが、100x100しか使わない\nsubroutine compute_region(u, n, ist, iend, jst, jend)\n  integer n, ist, iend, jst, jend\n  double precision u(n, n)\n  \n  ! 使用する部分のみ転送\n!$acc data copy(u(ist:iend, jst:jend))\n  \n!$acc parallel loop present(u) collapse(2)\n  do j = jst, jend\n    do i = ist, iend\n      u(i,j) = u(i,j) * 2.0\n    end do\n  end do\n  \n!$acc end data\n  \nend subroutine",
+      "benefit": "8MB → 80KB（100倍の転送削減）"
+    }
+  }
+}

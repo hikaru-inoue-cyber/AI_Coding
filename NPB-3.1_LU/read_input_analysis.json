@@ -1,0 +1,48 @@
+{
+  "file": "read_input.f",
+  "analysis_version": "1.0",
+  "static_analysis": {
+    "subroutines": [],
+    "arrays": {},
+    "loop_structure": []
+  },
+  "dependency_analysis": {
+    "dependencies": [],
+    "patterns": [],
+    "summary": {
+      "total_dependencies": 0,
+      "wavefront_candidates": 0,
+      "independent_arrays": 0,
+      "sequential_constraints": 0,
+      "recommended_strategy": "direct_parallel"
+    }
+  },
+  "gpu_porting_strategy": {
+    "algorithm_classification": {
+      "matched_pattern": "jacobi_stencil",
+      "confidence": "medium",
+      "description": "独立並列化可能 - 直接GPU化"
+    },
+    "required_transformations": [],
+    "recommended_acc_directives": {
+      "note": "パターンに基づくディレクティブ生成ができませんでした"
+    },
+    "auxiliary_arrays_needed": {},
+    "implementation_guide": {
+      "overview": "Wavefront並列化によるGPU移植",
+      "steps": [
+        "1. 補助配列（np, indxp, jndxp）を計算するセットアップルーチンを作成",
+        "2. 係数配列（a, b, c, d）を対角線インデックスで事前計算",
+        "3. メインループを対角線ループに変換",
+        "4. 各対角線内のポイントを並列処理するOpenACCディレクティブを追加",
+        "5. 依存方向ごとにカーネルを分離（同期ポイントを最小化）"
+      ],
+      "critical_points": [
+        "対角線 l の処理は l-1 の完了後に行う必要がある（これがシーケンシャル）",
+        "同一対角線内の点は相互依存がないため並列化可能",
+        "tmat, tv は各点ごとに独立なので並列化に影響しない"
+      ],
+      "reference": "NPB LU OpenACC実装 (blts.c) を参照"
+    }
+  }
+}

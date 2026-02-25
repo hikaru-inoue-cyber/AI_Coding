@@ -1,0 +1,7 @@
+{
+  "template_file": "l40s.sh",
+  "host": "localhost",
+  "ssh_insert": "",
+  "submitter": "srun --jobid=132369 bash",
+  "project_dir": "my_project"
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "make-mcp": {
+      "command": "make-mcp",
+      "args": ["--config", "l40s", "--project-dir", "."]
+    }
+  }
+}

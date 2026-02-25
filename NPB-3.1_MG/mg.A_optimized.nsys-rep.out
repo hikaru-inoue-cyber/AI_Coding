@@ -1,0 +1,132 @@
+nsys profile --stats=true ../bin/mg.A.x
+
+
+ NAS Parallel Benchmarks (NPB3.3-SER) - MG Benchmark
+
+ No input file. Using compiled defaults 
+ Size:  256x 256x 256  (class A)
+ Iterations:   4
+ 
+ Initialization time:           0.461 seconds
+
+  iter   1
+  iter   4
+
+ Benchmark completed 
+ VERIFICATION SUCCESSFUL 
+ L2 Norm is  0.2433365309069E-05
+ Error is    0.2001524156098E-12
+
+
+ MG Benchmark Completed.
+ Class           =                        A
+ Size            =            256x 256x 256
+ Iterations      =                        4
+ Time in seconds =                     0.09
+ Mop/s total     =                 45600.94
+ Operation type  =           floating point
+ Verification    =               SUCCESSFUL
+ Version         =                    3.3.1
+ Compile date    =              18 Feb 2026
+
+ Compile options:
+    F77          = nvfortran
+    FLINK        = $(F77)
+    F_LIB        = (none)
+    F_INC        = (none)
+    FFLAGS       = -acc -Minfo=accel -mcmodel=medium
+    FLINKFLAGS   = -acc -mcmodel=medium
+    RAND         = randi8
+
+
+ Please send all errors/feedbacks to:
+
+ NPB Development Team
+ npb@nas.nasa.gov
+
+
+Collecting data...
+Generating '/tmp/tmp-user-1599/nsys-report-4902.qdstrm'
+[1/8] [0%                          ] report3.nsys-rep[1/8] [0%                          ] report3.nsys-rep[1/8] [7%                          ] report3.nsys-rep[1/8] [13%                         ] report3.nsys-rep[1/8] [==19%                       ] report3.nsys-rep[1/8] [====25%                     ] report3.nsys-rep[1/8] [====27%                     ] report3.nsys-rep[1/8] [===========50%              ] report3.nsys-rep[1/8] [========================100%] report3.nsys-rep[1/8] [========================100%] report3.nsys-rep
+[2/8] [0%                          ] report3.sqlite[2/8] [1%                          ] report3.sqlite[2/8] [2%                          ] report3.sqlite[2/8] [3%                          ] report3.sqlite[2/8] [4%                          ] report3.sqlite[2/8] [5%                          ] report3.sqlite[2/8] [6%                          ] report3.sqlite[2/8] [7%                          ] report3.sqlite[2/8] [8%                          ] report3.sqlite[2/8] [9%                          ] report3.sqlite[2/8] [10%                         ] report3.sqlite[2/8] [11%                         ] report3.sqlite[2/8] [12%                         ] report3.sqlite[2/8] [13%                         ] report3.sqlite[2/8] [14%                         ] report3.sqlite[2/8] [=15%                        ] report3.sqlite[2/8] [=16%                        ] report3.sqlite[2/8] [=17%                        ] report3.sqlite[2/8] [==18%                       ] report3.sqlite[2/8] [==19%                       ] report3.sqlite[2/8] [==20%                       ] report3.sqlite[2/8] [==21%                       ] report3.sqlite[2/8] [===22%                      ] report3.sqlite[2/8] [===23%                      ] report3.sqlite[2/8] [===24%                      ] report3.sqlite[2/8] [====25%                     ] report3.sqlite[2/8] [====26%                     ] report3.sqlite[2/8] [====27%                     ] report3.sqlite[2/8] [====28%                     ] report3.sqlite[2/8] [=====29%                    ] report3.sqlite[2/8] [=====30%                    ] report3.sqlite[2/8] [=====31%                    ] report3.sqlite[2/8] [=====32%                    ] report3.sqlite[2/8] [======33%                   ] report3.sqlite[2/8] [======34%                   ] report3.sqlite[2/8] [======35%                   ] report3.sqlite[2/8] [=======36%                  ] report3.sqlite[2/8] [=======37%                  ] report3.sqlite[2/8] [=======38%                  ] report3.sqlite[2/8] [=======39%                  ] report3.sqlite[2/8] [========40%                 ] report3.sqlite[2/8] [========41%                 ] report3.sqlite[2/8] [========42%                 ] report3.sqlite[2/8] [=========43%                ] report3.sqlite[2/8] [=========44%                ] report3.sqlite[2/8] [=========45%                ] report3.sqlite[2/8] [=========46%                ] report3.sqlite[2/8] [==========47%               ] report3.sqlite[2/8] [==========48%               ] report3.sqlite[2/8] [==========49%               ] report3.sqlite[2/8] [===========50%              ] report3.sqlite[2/8] [===========51%              ] report3.sqlite[2/8] [===========52%              ] report3.sqlite[2/8] [===========53%              ] report3.sqlite[2/8] [============54%             ] report3.sqlite[2/8] [============55%             ] report3.sqlite[2/8] [============56%             ] report3.sqlite[2/8] [============57%             ] report3.sqlite[2/8] [=============58%            ] report3.sqlite[2/8] [=============59%            ] report3.sqlite[2/8] [=============60%            ] report3.sqlite[2/8] [==============61%           ] report3.sqlite[2/8] [==============62%           ] report3.sqlite[2/8] [==============63%           ] report3.sqlite[2/8] [==============64%           ] report3.sqlite[2/8] [===============65%          ] report3.sqlite[2/8] [===============66%          ] report3.sqlite[2/8] [===============67%          ] report3.sqlite[2/8] [================68%         ] report3.sqlite[2/8] [================69%         ] report3.sqlite[2/8] [================70%         ] report3.sqlite[2/8] [================71%         ] report3.sqlite[2/8] [=================72%        ] report3.sqlite[2/8] [=================73%        ] report3.sqlite[2/8] [=================74%        ] report3.sqlite[2/8] [==================75%       ] report3.sqlite[2/8] [==================76%       ] report3.sqlite[2/8] [==================77%       ] report3.sqlite[2/8] [==================78%       ] report3.sqlite[2/8] [===================79%      ] report3.sqlite[2/8] [===================80%      ] report3.sqlite[2/8] [===================81%      ] report3.sqlite[2/8] [===================82%      ] report3.sqlite[2/8] [====================83%     ] report3.sqlite[2/8] [====================84%     ] report3.sqlite[2/8] [====================85%     ] report3.sqlite[2/8] [=====================86%    ] report3.sqlite[2/8] [=====================87%    ] report3.sqlite[2/8] [=====================88%    ] report3.sqlite[2/8] [=====================89%    ] report3.sqlite[2/8] [======================90%   ] report3.sqlite[2/8] [======================91%   ] report3.sqlite[2/8] [======================92%   ] report3.sqlite[2/8] [=======================93%  ] report3.sqlite[2/8] [=======================94%  ] report3.sqlite[2/8] [=======================95%  ] report3.sqlite[2/8] [=======================96%  ] report3.sqlite[2/8] [========================97% ] report3.sqlite[2/8] [========================98% ] report3.sqlite[2/8] [========================99% ] report3.sqlite[2/8] [========================100%] report3.sqlite[2/8] [========================100%] report3.sqlite
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls    Avg (ns)     Med (ns)    Min (ns)   Max (ns)    StdDev (ns)            Name         
+ --------  ---------------  ---------  ------------  -----------  --------  -----------  ------------  ----------------------
+     63.0      391,157,729         14  27,939,837.8  5,627,746.0     2,810  100,222,419  39,983,705.8  poll                  
+     35.9      222,785,223      1,624     137,183.0      7,705.0     1,010   28,728,463     790,056.3  ioctl                 
+      0.4        2,318,612         39      59,451.6     12,140.0     5,060    1,437,145     228,187.5  mmap64                
+      0.2        1,081,426         84      12,874.1      3,510.0     2,440      277,519      36,884.7  fopen                 
+      0.1          581,870          9      64,652.2     50,600.0    22,180      165,380      45,094.9  sem_timedwait         
+      0.1          556,408          2     278,204.0    278,204.0   227,469      328,939      71,750.1  pthread_create        
+      0.1          555,429         31      17,917.1      6,820.0     1,930      208,069      38,318.6  mmap                  
+      0.1          536,538        113       4,748.1      4,160.0     2,220       21,500       2,554.7  open64                
+      0.0          307,629          1     307,629.0    307,629.0   307,629      307,629           0.0  pthread_cond_wait     
+      0.0          149,540         84       1,780.2      1,435.0     1,020        9,810       1,234.2  fclose                
+      0.0           87,469         15       5,831.3      4,350.0     2,770       21,010       4,483.1  munmap                
+      0.0           68,239          1      68,239.0     68,239.0    68,239       68,239           0.0  fgets                 
+      0.0           50,040         21       2,382.9      1,780.0     1,000        7,530       1,832.4  close                 
+      0.0           34,800          6       5,800.0      5,990.0     2,170       10,010       2,917.7  open                  
+      0.0           32,850         10       3,285.0      2,485.0     1,720        6,930       1,760.4  write                 
+      0.0           32,610         11       2,964.5      2,720.0     1,310        5,480       1,579.9  read                  
+      0.0           27,920          2      13,960.0     13,960.0    12,420       15,500       2,177.9  socket                
+      0.0           27,039          2      13,519.5     13,519.5     9,130       17,909       6,207.7  fread                 
+      0.0           24,170          3       8,056.7     10,230.0     3,470       10,470       3,974.0  pipe2                 
+      0.0           19,790          1      19,790.0     19,790.0    19,790       19,790           0.0  fflush                
+      0.0           14,320          1      14,320.0     14,320.0    14,320       14,320           0.0  connect               
+      0.0           14,280          5       2,856.0      1,160.0     1,150        9,250       3,578.6  pthread_cond_broadcast
+      0.0            8,330          4       2,082.5      1,915.0     1,050        3,450         998.7  fwrite                
+      0.0            5,760          4       1,440.0      1,355.0     1,250        1,800         257.0  fcntl                 
+      0.0            5,200          1       5,200.0      5,200.0     5,200        5,200           0.0  fputc                 
+      0.0            3,640          1       3,640.0      3,640.0     3,640        3,640           0.0  bind                  
+      0.0            1,430          1       1,430.0      1,430.0     1,430        1,430           0.0  listen                
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)     Med (ns)    Min (ns)    Max (ns)   StdDev (ns)           Name        
+ --------  ---------------  ---------  -----------  -----------  ---------  ----------  ------------  --------------------
+     60.9       85,419,060         13  6,570,696.9     17,480.0      8,540  24,955,475  10,018,198.0  cuMemcpyDtoHAsync_v2
+     24.3       34,003,886      1,205     28,219.0      1,660.0        770   1,099,617     148,169.0  cuStreamSynchronize 
+     10.0       13,995,463          4  3,498,865.8  3,486,833.5      2,560   7,019,236   4,031,915.5  cuMemcpyHtoDAsync_v2
+      2.4        3,359,862         44     76,360.5    105,185.0      1,190     450,819      86,811.7  cuMemAlloc_v2       
+      1.0        1,459,914        556      2,625.7      2,110.0      1,900      22,960       2,030.5  cuLaunchKernel      
+      0.9        1,229,846          1  1,229,846.0  1,229,846.0  1,229,846   1,229,846           0.0  cuMemAllocHost_v2   
+      0.5          686,668          1    686,668.0    686,668.0    686,668     686,668           0.0  cuModuleLoadDataEx  
+      0.0           36,620          8      4,577.5      3,550.0      1,770       9,520       3,245.3  cuMemsetD32Async    
+      0.0            1,380          3        460.0        300.0        130         950         432.8  cuCtxSetCurrent     
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)   StdDev (ns)          Name         
+ --------  ---------------  ---------  ---------  ---------  --------  ---------  -----------  ---------------------
+     43.3       13,552,802         42  322,685.8    9,728.0     1,632  1,096,933    483,418.5  resid_650_gpu        
+     18.7        5,863,581         40  146,589.5    2,560.0     1,664  1,085,733    356,625.7  psinv_575_gpu        
+     18.5        5,783,259         35  165,236.0    4,640.0     2,112  1,032,773    353,247.4  rprj3_741_gpu        
+     10.3        3,227,312         35   92,208.9    2,976.0     2,368    616,995    212,176.6  interp_826_gpu       
+      2.9          916,069          4  229,017.3  245,009.5   171,521    254,529     38,611.7  norm2u3_1029_gpu     
+      2.3          715,396         39   18,343.5    1,120.0     1,056    187,617     47,666.2  zero3_1473_gpu       
+      1.8          572,388        119    4,810.0    1,376.0     1,120     23,873      7,551.7  comm3_1099_gpu       
+      0.8          242,401        119    2,037.0    1,312.0     1,216      6,208      1,569.3  comm3_1110_gpu       
+      0.7          208,801        119    1,754.6    1,280.0     1,216      4,448        991.6  comm3_1121_gpu       
+      0.7          205,664          4   51,416.0   51,264.0    50,912     52,224        632.7  norm2u3_1029_gpu__red
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)     Med (ns)    Min (ns)   Max (ns)   StdDev (ns)           Operation          
+ --------  ---------------  -----  -----------  -----------  --------  ----------  -----------  ----------------------------
+     85.9       84,896,188     13  6,530,476.0      1,536.0     1,216  24,890,584  9,982,222.0  [CUDA memcpy Device-to-Host]
+     14.0       13,875,076      4  3,468,769.0  3,452,481.0       384   6,969,730  4,004,850.5  [CUDA memcpy Host-to-Device]
+      0.0            3,424      8        428.0        384.0       384         704        112.1  [CUDA memset]               
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  --------  -----------  ----------------------------
+    727.436     13    55.957     0.000     0.000   157.636       73.948  [CUDA memcpy Device-to-Host]
+    274.776      4    68.694    68.694     0.000   137.388       79.321  [CUDA memcpy Host-to-Device]
+      0.000      8     0.000     0.000     0.000     0.000        0.000  [CUDA memset]               
+
+Generated:
+	/lvs0/dne1/rccs-nghpcadu/hikaru.inoue/MCP/NPB3.3.1/NPB3.3-SER/MG.Claude.sonnet45_10/report3.nsys-rep
+	/lvs0/dne1/rccs-nghpcadu/hikaru.inoue/MCP/NPB3.3.1/NPB3.3-SER/MG.Claude.sonnet45_10/report3.sqlite
